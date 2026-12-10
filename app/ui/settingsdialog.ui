@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings.
+     - Tibia clients: version and executable, newest first. A missing executable shows a warning icon and
+       "Not found:" in the path column. Double-click edits, Delete removes. Edit and Remove need a selection.
+     - Launching Tibia: command-line options for new classic clients.
+     - General: Windows startup, and who opens otserv:// links. When another app owns them, the checkbox is
+       replaced by a caption naming that app and a "Use Fire IP Changer" button.
+     Changes are saved as they are made; Close only closes. -->
+<ui version="4.0">
+ <class>SettingsDialog</class>
+ <widget class="QDialog" name="SettingsDialog">
+  <property name="otservOtherText" stdset="0">
+   <string>otserv:// links open in another app (%1).</string>
+  </property>
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>460</width>
+    <height>440</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Settings</string>
+  </property>
+  <property name="modal">
+   <bool>true</bool>
+  </property>
+  <layout class="QVBoxLayout" name="settingsLayout">
+   <property name="spacing">
+    <number>8</number>
+   </property>
+   <property name="sizeConstraint">
+    <enum>QLayout::SizeConstraint::SetFixedSize</enum>
+   </property>
+   <property name="leftMargin">
+    <number>16</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>16</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="clientsHeader">
+     <property name="font">
+      <font>
+       <pointsize>10</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>Tibia clients</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="clientsTable">
+     <property name="minimumSize">
+      <size>
+       <width>420</width>
+       <height>134</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>134</height>
+      </size>
+     </property>
+     <property name="accessibleName">
+      <string>Tibia clients</string>
+     </property>
+     <property name="editTriggers">
+      <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+     </property>
+     <property name="alternatingRowColors">
+      <bool>true</bool>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+     </property>
+     <property name="textElideMode">
+      <enum>Qt::TextElideMode::ElideMiddle</enum>
+     </property>
+     <property name="showGrid">
+      <bool>false</bool>
+     </property>
+     <property name="wordWrap">
+      <bool>false</bool>
+     </property>
+     <attribute name="horizontalHeaderDefaultSectionSize">
+      <number>80</number>
+     </attribute>
+     <attribute name="horizontalHeaderHighlightSections">
+      <bool>false</bool>
+     </attribute>
+     <attribute name="horizontalHeaderStretchLastSection">
+      <bool>true</bool>
+     </attribute>
+     <attribute name="verticalHeaderVisible">
+      <bool>false</bool>
+     </attribute>
+     <attribute name="verticalHeaderDefaultSectionSize">
+      <number>24</number>
+     </attribute>
+     <column>
+      <property name="text">
+       <string>Version</string>
+      </property>
+      <property name="textAlignment">
+       <set>AlignLeading|AlignVCenter</set>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Executable</string>
+      </property>
+      <property name="textAlignment">
+       <set>AlignLeading|AlignVCenter</set>
+      </property>
+     </column>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="emptyClientsLabel">
+     <property name="text">
+      <string>No clients yet. Use Add… to choose a Tibia executable.</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="clientButtonsLayout">
+     <item>
+      <widget class="QPushButton" name="addClientButton">
+       <property name="text">
+        <string>&amp;Add…</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="editClientButton">
+       <property name="text">
+        <string>&amp;Edit…</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="removeClientButton">
+       <property name="text">
+        <string>Re&amp;move</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="clientButtonsSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="sectionGap1">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Policy::Fixed</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>0</width>
+       <height>10</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <widget class="QLabel" name="launchHeader">
+     <property name="font">
+      <font>
+       <pointsize>10</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>Launching Tibia</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="launchCaption">
+     <property name="text">
+      <string>Applies to new Tibia 10.x and older clients.</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="storeClientConfigSeparateCheckbox">
+     <property name="toolTip">
+      <string>Clients started by the app keep their options (hotkeys, settings) in %APPDATA%\Tibia\&lt;version&gt;</string>
+     </property>
+     <property name="text">
+      <string>&amp;Keep a separate settings folder for each version</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="graphicsEngineLayout">
+     <item>
+      <widget class="QCheckBox" name="forceGraphicsEngineCheckbox">
+       <property name="toolTip">
+        <string>Start the client with this renderer instead of the one saved in its options</string>
+       </property>
+       <property name="text">
+        <string>Force &amp;graphics engine:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="graphicsEnginesComboBox">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>110</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="accessibleName">
+        <string>Graphics engine</string>
+       </property>
+       <item>
+        <property name="text">
+         <string>DirectX 9</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>OpenGL</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>DirectX 5</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <spacer name="graphicsEngineSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="sectionGap2">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Policy::Fixed</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>0</width>
+       <height>10</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <widget class="QLabel" name="generalHeader">
+     <property name="font">
+      <font>
+       <pointsize>10</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>General</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="startWithWindowsCheckbox">
+     <property name="toolTip">
+      <string>Start minimized to the notification area when you sign in to Windows</string>
+     </property>
+     <property name="text">
+      <string>&amp;Run at Windows startup (in the notification area)</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="otservLinksCheckbox">
+     <property name="toolTip">
+      <string>Server sites link to otserv://host/port/version; this app then opens the right client for you</string>
+     </property>
+     <property name="text">
+      <string>&amp;Open otserv:// links with Fire IP Changer</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="otservRow">
+     <property name="spacing">
+      <number>8</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="otservCaption">
+       <property name="text">
+        <string/>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="otservSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>0</width>
+         <height>0</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="useForOtservButton">
+       <property name="toolTip">
+        <string>Make Fire IP Changer open otserv:// links from server sites</string>
+       </property>
+       <property name="text">
+        <string>&amp;Use Fire IP Changer</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="sectionGap3">
+     <property name="orientation">
+      <enum>Qt::Orientation::Vertical</enum>
+     </property>
+     <property name="sizeType">
+      <enum>QSizePolicy::Policy::Fixed</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>0</width>
+       <height>6</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::StandardButton::Close</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>clientsTable</tabstop>
+  <tabstop>addClientButton</tabstop>
+  <tabstop>editClientButton</tabstop>
+  <tabstop>removeClientButton</tabstop>
+  <tabstop>storeClientConfigSeparateCheckbox</tabstop>
+  <tabstop>forceGraphicsEngineCheckbox</tabstop>
+  <tabstop>graphicsEnginesComboBox</tabstop>
+  <tabstop>startWithWindowsCheckbox</tabstop>
+  <tabstop>otservLinksCheckbox</tabstop>
+  <tabstop>useForOtservButton</tabstop>
+ </tabstops>
+ <resources>
+  <include location="../resources/app.qrc"/>
+ </resources>
+ <connections>
+  <connection>
+   <sender>forceGraphicsEngineCheckbox</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>graphicsEnginesComboBox</receiver>
+   <slot>setEnabled(bool)</slot>
+  </connection>
+  <connection>
+   <sender>buttonBox</sender>
+   <signal>rejected()</signal>
+   <receiver>SettingsDialog</receiver>
+   <slot>reject()</slot>
+  </connection>
+ </connections>
+</ui>

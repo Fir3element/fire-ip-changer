@@ -1,0 +1,10 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+ <qresource prefix="/icons">
+  <file alias="app.svg">icons/app.svg</file>
+  <file alias="star.svg">icons/star.svg</file>
+  <file alias="settings.svg">icons/settings.svg</file>
+  <file alias="checkmark-circle.svg">icons/checkmark-circle.svg</file>
+  <file alias="warning.svg">icons/warning.svg</file>
+ </qresource>
+</RCC>

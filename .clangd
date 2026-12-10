@@ -1,0 +1,3 @@
+# clangd reads the compile commands of the dev preset (cmake --preset dev writes them).
+CompileFlags:
+  CompilationDatabase: build/dev

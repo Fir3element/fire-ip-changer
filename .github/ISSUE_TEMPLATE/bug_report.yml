@@ -1,0 +1,44 @@
+name: Bug report
+description: A client that won't connect, a crash, or anything else that doesn't work.
+labels: [bug]
+body:
+  - type: input
+    id: tibia-version
+    attributes:
+      label: Tibia version
+      placeholder: "8.60"
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Fire IP Changer version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+  - type: dropdown
+    id: action
+    attributes:
+      label: What were you doing?
+      options:
+        - Launch new
+        - Apply to a running client
+        - Opening an otserv:// link
+        - Something else
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and the message in the status line if there was one.
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server
+      description: Optional. Leave it out if the server is private.

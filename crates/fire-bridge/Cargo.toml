@@ -1,0 +1,17 @@
+[package]
+name = "fire-bridge"
+description = "C++ bridge between the Fire IP Changer Qt shell and fire-core."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "fire_bridge"
+# staticlib is what CMake links into the app; rlib lets `cargo test` run the bridge tests.
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+cxx.workspace = true
+fire-core = { path = "../fire-core" }

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Main window.
+     - Server: editable combo with favorite servers (star at the end of the row) first, then the 10 most
+       recent; its width is fixed, so long addresses are shortened in the list. Accepts host or host:port (port 7171 by default) for Tibia 10.x and older and the login URL
+       for Tibia 11+. Delete on an entry of the open list removes it.
+     - Star: toggles "favorite" for the text in the Server box; tooltip and accessible name follow the state.
+       Disabled while the text is not a server address (unless it is already a favorite).
+     - Version: registered clients, newest first, then "Add client…".
+     - Launch new: starts a new client of the selected version, pointed at the server.
+     - Apply: points the running client of that version used last at the server. The arrow next to it
+       (or Alt+Down / F4 on Apply) lists every running client of that version. Disabled when none is running or
+       the version is 11+, with the reason in the status line.
+     - Enter triggers Apply when a client of that version is running, otherwise Launch new.
+     - Status line: result of the last action or the reason an action is unavailable. -->
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QWidget" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>440</width>
+    <height>140</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Fire IP Changer</string>
+  </property>
+  <property name="windowIcon">
+   <iconset resource="../resources/app.qrc">
+    <normaloff>:/icons/app.svg</normaloff>:/icons/app.svg</iconset>
+  </property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="sizeConstraint">
+    <enum>QLayout::SizeConstraint::SetFixedSize</enum>
+   </property>
+   <property name="leftMargin">
+    <number>16</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>16</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <item>
+    <layout class="QGridLayout" name="fieldsLayout">
+     <property name="horizontalSpacing">
+      <number>12</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>10</number>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="serverLabel">
+       <property name="text">
+        <string>&amp;Server:</string>
+       </property>
+       <property name="buddy">
+        <cstring>serverBox</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QComboBox" name="serverBox">
+       <property name="minimumSize">
+        <size>
+         <width>320</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>320</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Host or host:port (port 7171 by default) for Tibia 10.x and older; the login URL for Tibia 11 and newer.</string>
+       </property>
+       <property name="editable">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>host:port, or login URL for Tibia 11+</string>
+       </property>
+       <property name="insertPolicy">
+        <enum>QComboBox::InsertPolicy::NoInsert</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="2">
+      <widget class="QToolButton" name="favoriteButton">
+       <property name="minimumSize">
+        <size>
+         <width>30</width>
+         <height>30</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Add to favorites</string>
+       </property>
+       <property name="accessibleName">
+        <string>Add to favorites</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../resources/app.qrc">
+         <normaloff>:/icons/star.svg</normaloff>:/icons/star.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>16</width>
+         <height>16</height>
+        </size>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="versionLabel">
+       <property name="text">
+        <string>&amp;Version:</string>
+       </property>
+       <property name="buddy">
+        <cstring>versionBox</cstring>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1" colspan="2">
+      <layout class="QHBoxLayout" name="versionRow">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QComboBox" name="versionBox">
+         <property name="minimumSize">
+          <size>
+           <width>110</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="maxVisibleItems">
+          <number>20</number>
+         </property>
+         <item>
+          <property name="text">
+           <string>Add client…</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+       <item>
+        <spacer name="versionRowSpacer">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="launchButton">
+         <property name="toolTip">
+          <string>Start a new Tibia client of this version, pointed at the server</string>
+         </property>
+         <property name="text">
+          <string>&amp;Launch new</string>
+         </property>
+         <property name="autoDefault">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="applySplit">
+         <property name="spacing">
+          <number>2</number>
+         </property>
+         <item>
+          <widget class="QPushButton" name="applyButton">
+           <property name="minimumSize">
+            <size>
+             <width>80</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Point the client you used last at the server</string>
+           </property>
+           <property name="text">
+            <string>&amp;Apply</string>
+           </property>
+           <property name="default">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="applyMenuButton">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Fixed" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>24</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Choose which open client to apply to (Alt+Down or F4)</string>
+           </property>
+           <property name="accessibleName">
+            <string>Choose client to apply to</string>
+           </property>
+           <property name="arrowType">
+            <enum>Qt::ArrowType::DownArrow</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="Line" name="footerSeparator">
+     <property name="styleSheet">
+      <string notr="true">color: rgba(128, 128, 128, 90);</string>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Shadow::Plain</enum>
+     </property>
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footerRow">
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="statusIcon">
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="statusLabel">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QToolButton" name="settingsButton">
+       <property name="minimumSize">
+        <size>
+         <width>30</width>
+         <height>30</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Settings (Ctrl+,)</string>
+       </property>
+       <property name="accessibleName">
+        <string>Settings</string>
+       </property>
+       <property name="icon">
+        <iconset resource="../resources/app.qrc">
+         <normaloff>:/icons/settings.svg</normaloff>:/icons/settings.svg</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>16</width>
+         <height>16</height>
+        </size>
+       </property>
+       <property name="shortcut">
+        <string>Ctrl+,</string>
+       </property>
+       <property name="autoRaise">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>serverBox</tabstop>
+  <tabstop>favoriteButton</tabstop>
+  <tabstop>versionBox</tabstop>
+  <tabstop>launchButton</tabstop>
+  <tabstop>applyButton</tabstop>
+  <tabstop>applyMenuButton</tabstop>
+  <tabstop>settingsButton</tabstop>
+ </tabstops>
+ <resources>
+  <include location="../resources/app.qrc"/>
+ </resources>
+ <connections/>
+</ui>
