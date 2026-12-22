@@ -2,7 +2,7 @@
 
 Tibia IP changer for Open Tibia servers: classic clients (7.7 to 10.x) and Tibia 11+.
 
-Status: 0.1.0, the first release.
+Status: 0.1.1.
 
 Runs on Windows 10 and 11 (x64).
 

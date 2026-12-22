@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(FireIpChanger VERSION 0.1.0 DESCRIPTION "Fire IP Changer" LANGUAGES CXX)
+project(FireIpChanger VERSION 0.1.1 DESCRIPTION "Fire IP Changer" LANGUAGES CXX)
 
 # Rust links the release C runtime (/MD) even in its debug profile, so a C++ Debug build (/MDd) cannot link
 # against the bridge. The dev preset (RelWithDebInfo) keeps symbols for debugging.

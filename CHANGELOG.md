@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
 ### Fixed
 
 - 32-bit builds of Tibia 11 and newer, such as 13.10, were taken for classic clients and refused a login URL.
@@ -23,5 +25,6 @@ All notable changes to this project are documented here. The format follows
 - Notification-area icon, start with Windows, and `otserv://` links.
 - Self-contained Windows zip (`scripts/package.ps1`).
 
-[Unreleased]: https://github.com/Fir3element/fire-ip-changer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Fir3element/fire-ip-changer/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Fir3element/fire-ip-changer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Fir3element/fire-ip-changer/releases/tag/v0.1.0
