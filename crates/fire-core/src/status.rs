@@ -1,6 +1,6 @@
 use std::io;
 
-use crate::ClientFamily;
+use crate::address::{ClientFamily, parse_server};
 use crate::client::family_of;
 use crate::session::Session;
 
@@ -55,12 +55,7 @@ pub fn main_status(session: &Session, version: Option<&str>, running: usize) -> 
     };
     let version = &client.version;
     match family_of(&client.path) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Status::warning(format!(
-            "The Tibia {version} executable was not found. Edit the client in Settings."
-        )),
-        Err(_) => Status::warning(format!(
-            "The file chosen for Tibia {version} is not a Tibia client. Edit the client in Settings."
-        )),
+        Err(error) => Status::warning(client_problem(version, &error)),
         Ok(ClientFamily::Modern) => {
             Status::info("Tibia 11+ can only change server at launch. Press Enter to launch.")
         }
@@ -73,6 +68,26 @@ pub fn main_status(session: &Session, version: Option<&str>, running: usize) -> 
         Ok(ClientFamily::Classic) => Status::info(format!(
             "{running} Tibia {version} clients open. Enter applies to the last one used."
         )),
+    }
+}
+
+/// Why `server` cannot be used with `version`'s client, if it cannot. An unusable executable comes first:
+/// without it there is no telling which kind of address the client needs.
+pub fn server_problem(session: &Session, version: &str, server: &str) -> Option<String> {
+    let family = match session.client(version).map(|client| family_of(&client.path)) {
+        Some(Ok(family)) => family,
+        Some(Err(error)) => return Some(client_problem(version, &error)),
+        None => ClientFamily::Classic,
+    };
+    parse_server(server, family).err().map(|error| error.to_string())
+}
+
+/// What to say when `version`'s executable could not be read.
+fn client_problem(version: &str, error: &io::Error) -> String {
+    if error.kind() == io::ErrorKind::NotFound {
+        format!("The Tibia {version} executable was not found. Edit the client in Settings.")
+    } else {
+        format!("The file chosen for Tibia {version} is not a Tibia client. Edit the client in Settings.")
     }
 }
 
@@ -118,5 +133,34 @@ mod tests {
             main_status(&session, Some("8.60"), 0),
             Status::warning("The Tibia 8.60 executable was not found. Edit the client in Settings.")
         );
+    }
+
+    #[test]
+    fn server_problems() {
+        let (exe_dir, local, roaming) = (tempdir().unwrap(), tempdir().unwrap(), tempdir().unwrap());
+        let mut session = Session::open(exe_dir.path(), local.path(), roaming.path().to_path_buf());
+        let modern = fake_exe(roaming.path(), "client.exe", 0x8664);
+        session.add_client("15.33", &modern).unwrap();
+        let url = "http://127.0.0.1:8080/login.php";
+        assert_eq!(server_problem(&session, "15.33", url), None);
+        assert_eq!(
+            server_problem(&session, "15.33", "127.0.0.1").as_deref(),
+            Some("Tibia 11+ needs the login URL, e.g. http://host/login.php.")
+        );
+
+        // The address cannot be judged without the client, so the client's own problem is the one to show.
+        fs::write(&modern, "not a program").unwrap();
+        assert_eq!(
+            server_problem(&session, "15.33", url).as_deref(),
+            Some("The file chosen for Tibia 15.33 is not a Tibia client. Edit the client in Settings.")
+        );
+        fs::remove_file(&modern).unwrap();
+        for server in [url, "127.0.0.1", ""] {
+            assert_eq!(
+                server_problem(&session, "15.33", server).as_deref(),
+                Some("The Tibia 15.33 executable was not found. Edit the client in Settings."),
+                "{server:?}"
+            );
+        }
     }
 }

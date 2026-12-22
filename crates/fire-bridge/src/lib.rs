@@ -5,13 +5,13 @@ use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use fire_core::address::{self, ClientFamily, parse_server};
+use fire_core::address::{self, ClientFamily};
 use fire_core::apply::{self, RunningClient};
 use fire_core::client::{family_of, inspect};
 use fire_core::servers;
 use fire_core::session::Session;
 use fire_core::settings::{ClientEntry, GraphicsEngine, Options};
-use fire_core::status::{Status, StatusKind, main_status as core_status};
+use fire_core::status::{Status, StatusKind, main_status as core_status, server_problem};
 use fire_core::win32::registry::{self, Keys, OtservOwner};
 
 #[cxx::bridge(namespace = "fire")]
@@ -287,21 +287,15 @@ fn select_version(version: &str) {
 }
 
 fn is_modern(version: &str) -> bool {
-    guarded(|| family_for(version) == ClientFamily::Modern)
-}
-
-fn family_for(version: &str) -> ClientFamily {
-    let path = session().client(version).map(|client| client.path.clone());
-    path.and_then(|path| family_of(&path).ok())
-        .unwrap_or(ClientFamily::Classic)
+    guarded(|| {
+        let path = session().client(version).map(|client| client.path.clone());
+        path.is_some_and(|path| matches!(family_of(&path), Ok(ClientFamily::Modern)))
+    })
 }
 
 fn server_error(text: &str, version: &str) -> String {
-    guard(|| match parse_server(text, family_for(version)) {
-        Ok(_) => String::new(),
-        Err(error) => error.to_string(),
-    })
-    .unwrap_or_else(|_| INTERNAL_ERROR.to_owned())
+    guard(|| server_problem(&session(), version, text).unwrap_or_default())
+        .unwrap_or_else(|_| INTERNAL_ERROR.to_owned())
 }
 
 fn main_status(version: &str) -> StatusData {

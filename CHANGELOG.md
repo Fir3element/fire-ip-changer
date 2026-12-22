@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - 32-bit builds of Tibia 11 and newer, such as 13.10, were taken for classic clients and refused a login URL.
+- When a client's executable is missing or is not a Tibia client, the main window says so instead of
+  complaining about the server address.
 
 ## [0.1.0] - 2026-12-10
 
