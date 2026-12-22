@@ -4,6 +4,7 @@
 //! ```text
 //! $env:FIRE_TIBIA_860  = 'D:\path\to\8.60\Tibia.exe'
 //! $env:FIRE_TIBIA_1098 = 'D:\path\to\10.98\Tibia.exe'
+//! $env:FIRE_TIBIA_1310 = 'D:\path\to\13.10\bin\client.exe'
 //! $env:FIRE_TIBIA_1533 = "$env:LOCALAPPDATA\Tibia\packages\Tibia\bin\client.exe"
 //! cargo test -p fire-core --test real_clients -- --ignored --test-threads=1
 //! ```
@@ -120,14 +121,25 @@ fn apply_to_running_1098_points_vector() {
 }
 
 #[test]
+#[ignore = "starts a real 32-bit Tibia 13.10 client"]
+fn launch_1310_points_login_urls() {
+    if let Some(client) = client("FIRE_TIBIA_1310", "13.10") {
+        launch_points_login_urls(&client);
+    }
+}
+
+#[test]
 #[ignore = "starts a real Tibia 15.33 client"]
 fn launch_1533_points_login_urls() {
-    let Some(client) = client("FIRE_TIBIA_1533", "15.33") else {
-        return;
-    };
+    if let Some(client) = client("FIRE_TIBIA_1533", "15.33") {
+        launch_points_login_urls(&client);
+    }
+}
+
+fn launch_points_login_urls(client: &ClientEntry) {
     let url = "http://127.0.0.1:8080/login";
     let appdata = tempfile::tempdir().unwrap();
-    let outcome = launch(&client, url, &Options::default(), appdata.path()).unwrap();
+    let outcome = launch(client, url, &Options::default(), appdata.path()).unwrap();
     let process = Running(RemoteProcess::open(outcome.pid).unwrap());
 
     let rdata = section(&process.0, ".rdata");

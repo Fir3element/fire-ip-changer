@@ -1,6 +1,6 @@
 use std::cmp::Ordering;
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use crate::ClientFamily;
@@ -9,10 +9,13 @@ use crate::settings::{GraphicsEngine, Options};
 const MACHINE_I386: u16 = 0x014C;
 const MACHINE_AMD64: u16 = 0x8664;
 
-/// 32-bit = classic, 64-bit = Tibia 11+. The file name and the typed version are not trusted.
+/// 64-bit clients are Tibia 11+. 32-bit ones are too when they use Qt, which CipSoft adopted with Tibia 11
+/// and shipped in 32-bit builds as late as 13.x; the rest are classic. The file name and the typed version
+/// are not trusted.
 pub fn family_of(exe: &Path) -> io::Result<ClientFamily> {
     let mut header = [0u8; 0x400];
-    let len = File::open(exe)?.read(&mut header)?;
+    let mut file = File::open(exe)?;
+    let len = file.read(&mut header)?;
     let header = &header[..len];
     let invalid = || io::Error::new(io::ErrorKind::InvalidData, "not a Windows program");
     if header.len() < 0x40 || &header[0..2] != b"MZ" {
@@ -25,10 +28,55 @@ pub fn family_of(exe: &Path) -> io::Result<ClientFamily> {
         .filter(|nt| &nt[0..4] == b"PE\0\0")
         .ok_or_else(invalid)?;
     match u16::from_le_bytes([machine[4], machine[5]]) {
+        MACHINE_I386 if imports_qt(&mut file, header, nt) => Ok(ClientFamily::Modern),
         MACHINE_I386 => Ok(ClientFamily::Classic),
         MACHINE_AMD64 => Ok(ClientFamily::Modern),
         _ => Err(invalid()),
     }
+}
+
+/// Whether a 32-bit executable imports a Qt DLL. Only the import table is read, because this runs on every
+/// change in the main window and clients are large. An unreadable table counts as no Qt.
+fn imports_qt(file: &mut File, header: &[u8], nt: usize) -> bool {
+    const DESCRIPTOR_SIZE: usize = 20;
+    const MAX_TABLE_SIZE: usize = 0x1000;
+
+    let word = |offset: usize| -> Option<usize> {
+        let bytes = header.get(offset..offset + 2)?;
+        Some(usize::from(u16::from_le_bytes(bytes.try_into().ok()?)))
+    };
+    let dword = |offset: usize| dword_at(header, offset);
+    let file_offset = |rva: u32| -> Option<u64> {
+        let sections = nt + 24 + word(nt + 20)?;
+        (0..word(nt + 6)?).find_map(|index| {
+            let section = sections + index * 40;
+            let (address, size, raw) = (dword(section + 12)?, dword(section + 16)?, dword(section + 20)?);
+            let within = rva.checked_sub(address).filter(|offset| *offset < size)?;
+            Some(u64::from(raw) + u64::from(within))
+        })
+    };
+    let mut read_at = |rva: u32, len: usize| -> Option<Vec<u8>> {
+        let mut bytes = Vec::new();
+        file.seek(SeekFrom::Start(file_offset(rva)?)).ok()?;
+        file.take(len as u64).read_to_end(&mut bytes).ok()?;
+        Some(bytes)
+    };
+
+    let table = dword(nt + 24 + 104)
+        .zip(dword(nt + 24 + 108))
+        .and_then(|(rva, size)| read_at(rva, (size as usize).min(MAX_TABLE_SIZE)))
+        .unwrap_or_default();
+    table
+        .as_chunks::<DESCRIPTOR_SIZE>()
+        .0
+        .iter()
+        .map_while(|descriptor| dword_at(descriptor, 12).filter(|name| *name != 0))
+        .any(|name| read_at(name, 2).is_some_and(|start| start.eq_ignore_ascii_case(b"Qt")))
+}
+
+fn dword_at(bytes: &[u8], offset: usize) -> Option<u32> {
+    let bytes = bytes.get(offset..offset + 4)?;
+    Some(u32::from_le_bytes(bytes.try_into().ok()?))
 }
 
 /// Command-line arguments for a new classic client: `engine N` forces a renderer, and `path "<folder>"`
@@ -66,7 +114,7 @@ impl ClientInfo {
             .unwrap_or_default();
         match self.family {
             ClientFamily::Classic => format!("Detected: {version}Tibia 10.x or older (32-bit)"),
-            ClientFamily::Modern => format!("Detected: {version}Tibia 11+ (64-bit), launch only"),
+            ClientFamily::Modern => format!("Detected: {version}Tibia 11+, launch only"),
         }
     }
 }
@@ -113,7 +161,8 @@ fn engine_number(engine: GraphicsEngine) -> u8 {
     }
 }
 
-/// Just enough of a PE file for `family_of`: 0x014C is a classic client, 0x8664 Tibia 11+.
+/// Just enough of a PE file for `family_of`: 0x014C is a classic client, 0x8664 Tibia 11+. For a 32-bit
+/// Tibia 11+ client see [`fake_importing_exe`].
 #[cfg(test)]
 pub(crate) fn fake_exe(dir: &Path, name: &str, machine: u16) -> PathBuf {
     let mut bytes = vec![0u8; 0x100];
@@ -122,6 +171,43 @@ pub(crate) fn fake_exe(dir: &Path, name: &str, machine: u16) -> PathBuf {
     bytes[0x40..0x44].copy_from_slice(b"PE\0\0");
     bytes[0x44..0x46].copy_from_slice(&machine.to_le_bytes());
     let path = dir.join(name);
+    std::fs::write(&path, bytes).unwrap();
+    path
+}
+
+/// A 32-bit PE file whose import table names `dlls`.
+#[cfg(test)]
+pub(crate) fn fake_importing_exe(dir: &Path, name: &str, dlls: &[&str]) -> PathBuf {
+    const OPTIONAL_HEADER: usize = 0x40 + 24;
+    const OPTIONAL_HEADER_SIZE: usize = 0xE0;
+    const SECTION: usize = OPTIONAL_HEADER + OPTIONAL_HEADER_SIZE;
+    const RAW: usize = 0x400;
+    const RVA: usize = 0x2000;
+
+    let path = fake_exe(dir, name, MACHINE_I386);
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes.resize(RAW, 0);
+    let names_at = (dlls.len() + 1) * 20;
+    let mut section = vec![0u8; names_at];
+    for (index, dll) in dlls.iter().enumerate() {
+        let name_rva = (RVA + section.len()) as u32;
+        section[index * 20 + 12..index * 20 + 16].copy_from_slice(&name_rva.to_le_bytes());
+        section.extend_from_slice(dll.as_bytes());
+        section.push(0);
+    }
+
+    let mut put = |offset: usize, value: usize| {
+        bytes[offset..offset + 4].copy_from_slice(&(value as u32).to_le_bytes());
+    };
+    put(OPTIONAL_HEADER + 104, RVA);
+    put(OPTIONAL_HEADER + 108, names_at);
+    put(SECTION + 8, section.len());
+    put(SECTION + 12, RVA);
+    put(SECTION + 16, section.len());
+    put(SECTION + 20, RAW);
+    bytes[0x46..0x48].copy_from_slice(&1u16.to_le_bytes());
+    bytes[0x54..0x56].copy_from_slice(&(OPTIONAL_HEADER_SIZE as u16).to_le_bytes());
+    bytes.extend(section);
     std::fs::write(&path, bytes).unwrap();
     path
 }
@@ -149,6 +235,33 @@ mod tests {
             family_of(&fake_exe(dir.path(), "client.exe", 0x8664)).unwrap(),
             ClientFamily::Modern
         );
+    }
+
+    #[test]
+    fn family_of_32_bit_qt_client_is_modern() {
+        let dir = tempdir().unwrap();
+        let exe = fake_importing_exe(
+            dir.path(),
+            "client.exe",
+            &["KERNEL32.dll", "Qt5Core.dll", "USER32.dll"],
+        );
+        assert_eq!(family_of(&exe).unwrap(), ClientFamily::Modern);
+    }
+
+    #[test]
+    fn family_of_32_bit_client_without_qt_is_classic() {
+        let dir = tempdir().unwrap();
+        let exe = fake_importing_exe(dir.path(), "Tibia.exe", &["KERNEL32.dll", "DDRAW.dll"]);
+        assert_eq!(family_of(&exe).unwrap(), ClientFamily::Classic);
+    }
+
+    #[test]
+    fn family_of_32_bit_pe_with_a_broken_import_table_is_classic() {
+        let dir = tempdir().unwrap();
+        let exe = fake_importing_exe(dir.path(), "Tibia.exe", &["Qt5Core.dll"]);
+        let bytes = fs::read(&exe).unwrap();
+        fs::write(&exe, &bytes[..0x400]).unwrap();
+        assert_eq!(family_of(&exe).unwrap(), ClientFamily::Classic);
     }
 
     #[test]
@@ -224,7 +337,7 @@ mod tests {
             family: ClientFamily::Modern,
             version: None,
         };
-        assert_eq!(modern.hint(), "Detected: Tibia 11+ (64-bit), launch only");
+        assert_eq!(modern.hint(), "Detected: Tibia 11+, launch only");
     }
 
     #[test]

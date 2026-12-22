@@ -3,8 +3,8 @@
 /// Port the classic clients use when the user types only a host.
 pub const DEFAULT_PORT: u16 = 7171;
 
-/// Classic clients (up to 10.x, 32-bit) log in through `host:port`; Tibia 11+ (64-bit) through an HTTP
-/// login service, so the same Server box means different things depending on the client.
+/// Classic clients (up to 10.x) log in through `host:port`; Tibia 11+ through an HTTP login service, so
+/// the same Server box means different things depending on the client.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ClientFamily {
     Classic,

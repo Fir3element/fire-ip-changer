@@ -1,4 +1,4 @@
-//! Tibia 11 and newer (64-bit): login web service URLs and the RSA key, patched before the client runs.
+//! Tibia 11 and newer: login web service URLs and the RSA key, patched before the client runs.
 //!
 //! Both live in `.rdata` as text: the service URLs in a `key=value` block, one per line, and the RSA
 //! modulus as 256 uppercase hex digits between NUL bytes.

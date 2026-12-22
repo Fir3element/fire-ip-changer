@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- 32-bit builds of Tibia 11 and newer, such as 13.10, were taken for classic clients and refused a login URL.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
